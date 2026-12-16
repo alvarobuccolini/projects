@@ -646,6 +646,26 @@
         </div>
       </div></section>
 
+      <section class="gift-sec" data-gift="cita"><div class="sec">
+        <div class="orn rv">♥</div>
+        <h3 class="sec-title rv">Nuestra primera cita a distancia</h3>
+        <div class="pass rv">
+          <div class="pass-top"><span>Pase de abordar</span><span>✈︎</span></div>
+          <div class="pass-route">
+            <div><small>Desde</small><b id="passFrom"></b></div>
+            <div class="plane">✈︎</div>
+            <div><small>Hacia</small><b id="passTo"></b></div>
+          </div>
+          <div class="pass-info">
+            <div><small>Pasajera</small><b>Sofi</b></div>
+            <div><small>Canjeable desde</small><b id="passDate"></b></div>
+          </div>
+          <div class="pass-stub"><div class="barcode"></div><div class="seat"><small>Asiento</small><b>Al lado mío</b></div></div>
+        </div>
+        <p class="sec-sub rv" id="citaNota" style="margin-top:24px"></p>
+        <a class="btn-warm rv" id="btnAbordar" target="_blank" rel="noopener">Canjear pasaje ✈︎</a>
+      </div></section>
+
       <section class="gift-sec" data-gift="vales"><div class="sec">
         <div class="orn rv">♥</div>
         <h3 class="sec-title rv">Vales para cuando nos veamos</h3>
@@ -679,6 +699,12 @@
   var $ = function (id) { return document.getElementById(id); };
   var body = document.body;
   var STORE = "muro17_final";
+  /* Pase de abordar: fijo en la página (no viene en contenido.bin) */
+  var CITA_FIJA = {
+    video: "https://youtu.be/KGerjHMa90s?si=Ic65MF47AXdyk7f6",
+    desde: "Islandia", destino: "Londres", fecha: "17/12/26 · 00:00",
+    nota: "Un pasaje a Londres para recorrerla juntos. En la app de YouTube, mové el celu para mirar alrededor."
+  };
   var CONFIG = null;                     // se llena al abrir contenido.bin con la contraseña
   var state = { rev: [], final: false, vales: [] };
   try { var saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved) state = Object.assign(state, saved); } catch (e) {}
@@ -972,10 +998,12 @@
       puzzle: { foto: U(PZ.m), columnas: 3, filas: 4, mensaje: PZ.mensaje || "", tanggle: PZ.tanggle || "", nota: PZ.nota || "" },
       whatsapp: P.whatsapp || "", vales: P.vales || [],
       audio: { archivo: U(AU.m), titulo: AU.titulo || "Una última cosa", sub: AU.sub || "" },
+      cita: CITA_FIJA,
       cierre: P.cierre || ""
     };
     // Solo aparecen los regalos que tienen contenido
-    CONFIG.regalos = ["playlist", "carta", "razones", "puzzle", "vales"].filter(function (k) {
+    CONFIG.regalos = ["playlist", "carta", "razones", "puzzle", "cita", "vales"].filter(function (k) {
+      if (k === "cita") return !!(CONFIG.cita && CONFIG.cita.video);
       if (k === "playlist") return !!CONFIG.playlist;
       if (k === "carta") return CONFIG.carta.parrafos.length > 0;
       if (k === "razones") return CONFIG.razones.length > 0;
@@ -1292,6 +1320,15 @@
   }
   if (P.foto) cropTo(P.foto, buildPuzzle);
   else (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { buildPuzzle(placeholderPuzzle()); });
+
+  // Cita a distancia (pase de abordar)
+  if (CONFIG.cita && CONFIG.cita.video) {
+    var CI = CONFIG.cita;
+    $("passFrom").textContent = CI.desde || ""; $("passTo").textContent = CI.destino || "";
+    $("passDate").textContent = CI.fecha || "";
+    $("citaNota").textContent = CI.nota || "";
+    $("btnAbordar").href = CI.video;
+  }
 
   // Vales
   CONFIG.vales.forEach(function (v, i) {
